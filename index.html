@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hücresel Solunum Modeli – 7. Etkinlik</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+body{margin:0;background:#0d2430;color:#eaf4f2;font-family:system-ui,sans-serif}
+canvas{display:block;touch-action:none}
+.b{background:#17394a;border:1px solid #2d5a6c;border-radius:8px;padding:6px 11px;font-size:13px}
+.b.on{background:#f2c14e;color:#10232d;font-weight:700}
+.lb{position:absolute;left:0;top:0;font-size:11px;background:#081a23e0;border-left:3px solid;padding:2px 7px;border-radius:4px;white-space:nowrap;pointer-events:none}
+input,textarea{width:100%;background:#0d2430;border:1px solid #2d5a6c;border-radius:6px;padding:7px;margin:4px 0 10px}
+td,th{border:1px solid #2d5a6c;padding:8px;text-align:left;vertical-align:top}
+#rapor{display:none}
+@media print{body{background:#fff;color:#000}body>*{display:none!important}#rapor{display:block!important;white-space:pre-wrap;padding:20px}}
+</style>
+</head>
+<body>
+<!-- 3B sahne -->
+<section id="sahne" class="relative h-screen overflow-hidden">
+  <div id="etiketler" class="absolute inset-0 pointer-events-none"></div>
+  <header class="absolute top-0 inset-x-0 p-3 flex justify-between gap-2 pointer-events-none">
+    <div><h1 class="font-bold text-lg">Hücresel Solunum Modeli</h1><p class="text-xs opacity-70">Sürükle: döndür · Tekerlek/iki parmak: yakınlaştır · Yapıya tıkla</p></div>
+    <div class="flex gap-2 items-start pointer-events-auto"><div class="b">ATP: <b id="atp" class="text-xl text-yellow-300">0</b></div><button class="b" id="panelAc">Görev Paneli</button></div>
+  </header>
+  <nav class="absolute bottom-0 inset-x-0 p-3 flex flex-wrap justify-center gap-2 items-center">
+    <span id="asamalar" class="contents"></span>
+    <button class="b" id="oynat">Duraklat</button>
+    <label class="b">Hız <input id="hiz" type="range" min="0.2" max="3" step="0.1" value="1" style="width:80px;margin:0;padding:0;vertical-align:middle"></label>
+    <button class="b" id="etk">Etiketleri gizle</button>
+    <button class="b" onclick="bilgi.scrollIntoView({behavior:'smooth'})">Tabloya in</button>
+  </nav>
+  <div id="yedek" class="hidden absolute inset-0 flex items-center justify-center p-8 text-center">3B sahne açılamadı (WebGL veya Three.js yüklenemedi). İnternet bağlantınızı kontrol edip güncel bir tarayıcı deneyin. Aşağıdaki tablo ve görev paneli kullanılabilir.</div>
+</section>
+
+<!-- Görev paneli -->
+<aside id="panel" class="fixed top-0 right-0 h-full w-full sm:w-96 bg-[#12303e] shadow-2xl p-4 overflow-y-auto translate-x-full invisible transition-all z-20">
+  <div class="flex justify-between mb-3"><b>Görev Paneli</b><button class="b" id="panelKapat">Kapat</button></div>
+  <div class="flex gap-2 mb-4"><button class="b on" data-t="0">Aşama</button><button class="b" data-t="1">Karşılaştır</button><button class="b" data-t="2">Öz Değerl.</button></div>
+  <div class="sek" id="asamaBilgi"></div>
+  <div class="sek hidden">
+    <label>Öğretmen modeliyle benzerlikler<textarea id="benzer" rows="5"></textarea></label>
+    <label>Farklılıklar<textarea id="fark" rows="5"></textarea></label>
+  </div>
+  <div class="sek hidden">
+    <label>Grup üyeleri (4–6 kişi)<textarea id="uyeler" rows="3"></textarea></label>
+    <label>Modelimizin bilimsel doğruluğu (1–5)<input id="puan" type="number" min="1" max="5"></label>
+    <label>Öz eleştiri: neyi iyi yaptık, neyi geliştirmeliyiz?<textarea id="elestiri" rows="4"></textarea></label>
+    <button class="b" id="indir">JSON indir</button> <button class="b" id="yazdir">Yazdır / PDF</button>
+  </div>
+  <p class="text-xs opacity-60 mt-3">Yazdıklarınız bu tarayıcıda otomatik saklanır.</p>
+</aside>
+<div id="bildirim" role="status" class="fixed top-20 left-1/2 -translate-x-1/2 bg-yellow-300 text-black rounded-lg px-4 py-2 z-30 hidden"></div>
+
+<!-- Alt bilgi -->
+<main id="bilgi" class="max-w-5xl mx-auto p-4 py-10">
+  <h2 class="text-xl font-bold mb-3">Aşamaların karşılaştırması (1 glikoz için)</h2>
+  <div class="overflow-x-auto"><table class="w-full text-sm border-collapse"><thead><tr><th>Aşama</th><th>Konum</th><th>Girdi</th><th>Çıktı</th><th>ATP notu</th></tr></thead><tbody id="tablo"></tbody></table></div>
+  <h3 class="font-bold mt-8 mb-2">Sunum ve karşılaştırma notları</h3>
+  <ul class="list-disc pl-5 text-sm space-y-1">
+    <li>Sunumda sırayı izleyin: sitoplazma → mitokondri matriksi → iç zar.</li>
+    <li>Glikoliz oksijen gerektirmez; ETS'de son elektron alıcısı oksijendir ve su oluşur.</li>
+    <li>ATP'nin çoğu ETS'de oluşan proton derişim farkıyla, ATP sentazda üretilir.</li>
+    <li>Toplam verim yaklaşık 30–32 ATP'dir; ders kaynağına göre sayı farklı verilebilir.</li>
+    <li>Model sadeleştirilmiştir: molekül boyutları ve sayıları ölçekli değildir.</li>
+  </ul>
+  <div class="grid sm:grid-cols-3 gap-3 mt-6 text-sm">
+    <div class="b"><b>Süre ve format</b><br>40+40 dk. Üç boyutlu model, maket, poster, diyagram veya etkileşimli uygulama.</div>
+    <div class="b"><b>Grup düzeni</b><br>4–6 kişi: araştırmacı, model tasarımcısı, yazıcı, sunucu.</div>
+    <div class="b"><b>Değerlendirme</b><br>Bütüncül Dereceli Puanlama Anahtarı ile öğretmen değerlendirir; sonunda Öz Değerlendirme Formu doldurulur.</div>
+  </div>
+</main>
+<div id="rapor"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+// Aşama verileri: ad, konum, girdi, çıktı, ATP notu
+const A=[
+['Glikoliz','Sitoplazma','Glikoz, 2 ATP, 2 NAD⁺, 4 ADP + Pi','2 pirüvat, 2 NADH, 4 ATP','4 üretilir, 2 harcanır: net 2 ATP'],
+['Piruvat Oksidasyonu','Mitokondri matriksi','2 pirüvat, 2 NAD⁺, 2 CoA','2 asetil-CoA, 2 CO₂, 2 NADH','Doğrudan ATP üretilmez'],
+['Krebs Döngüsü','Mitokondri matriksi','2 asetil-CoA, 6 NAD⁺, 2 FAD, 2 ADP + Pi','4 CO₂, 6 NADH, 2 FADH₂, 2 ATP','2 ATP (substrat düzeyinde)'],
+['ETS ve Oksidatif Fosforilasyon','Mitokondri iç zarı (krista)','10 NADH, 2 FADH₂, 6 O₂, ADP + Pi','10 NAD⁺, 2 FAD, H₂O, ATP','Yaklaşık 26–28 ATP; toplam 30–32']];
+$('tablo').innerHTML=A.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+
+function bildir(m){const b=$('bildirim');b.textContent=m;b.classList.remove('hidden');clearTimeout(b.z);b.z=setTimeout(()=>b.classList.add('hidden'),2500)}
+let asama=0, odakla=()=>{};
+function sec(i){
+  asama=i;
+  [...$('asamalar').children].forEach((b,j)=>b.classList.toggle('on',j===i));
+  const a=A[i-1];
+  $('asamaBilgi').innerHTML=a?`<h3 class="font-bold text-yellow-300 mb-2">${a[0]}</h3>`+['Konum','Girdiler','Çıktılar','ATP notu'].map((k,j)=>`<p class="mb-2"><b>${k}:</b> ${a[j+1]}</p>`).join(''):'<p>Glikoz sitoplazmada parçalanır, ürünler mitokondride işlenir. Ayrıntı için bir aşama seçin.</p>';
+  odakla(i);
+}
+['Genel','1. Glikoliz','2. Piruvat Oks.','3. Krebs','4. ETS & ATP'].forEach((t,i)=>{const b=document.createElement('button');b.className='b';b.textContent=t;b.onclick=()=>sec(i);$('asamalar').appendChild(b)});
+
+// Panel ve sekmeler
+const panel=on=>{$('panel').classList.toggle('translate-x-full',!on);$('panel').classList.toggle('invisible',!on)};
+$('panelAc').onclick=()=>panel(true);$('panelKapat').onclick=()=>panel(false);
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.sek').forEach((s,i)=>s.classList.toggle('hidden',i!=b.dataset.t));
+});
+
+// Kayıt, JSON ve yazdırma
+const alanlar=['benzer','fark','uyeler','puan','elestiri'];
+const veri=()=>Object.fromEntries(alanlar.map(k=>[k,$(k).value]));
+try{const k=JSON.parse(localStorage.getItem('solunum')||'{}');alanlar.forEach(a=>$(a).value=k[a]||'')}catch(e){}
+alanlar.forEach(a=>$(a).oninput=()=>{try{localStorage.setItem('solunum',JSON.stringify(veri()))}catch(e){bildir('Tarayıcı kayda izin vermiyor; JSON indirin.')}});
+$('puan').onchange=e=>{const v=e.target.value;if(v){e.target.value=Math.min(5,Math.max(1,Math.round(v)));e.target.oninput()}};
+$('indir').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(veri(),null,2)],{type:'application/json'}));l.download='solunum-oz-degerlendirme.json';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);bildir('JSON dosyası indiriliyor.')};
+const raporla=()=>{const v=veri();$('rapor').textContent='HÜCRESEL SOLUNUM – GRUP RAPORU\n\n'+A.map(a=>a.join(' | ')).join('\n')+'\n\nGrup üyeleri: '+v.uyeler+'\n\nBenzerlikler: '+v.benzer+'\n\nFarklılıklar: '+v.fark+'\n\nDoğruluk puanı (1–5): '+v.puan+'\n\nÖz eleştiri: '+v.elestiri};
+window.addEventListener('beforeprint',raporla);
+$('yazdir').onclick=()=>{raporla();window.print()};
+
+// ---------- 3B model ----------
+function kur(){
+  const kutu=$('sahne'), R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,2));kutu.prepend(R.domElement);
+  const S=new THREE.Scene(), C=new THREE.PerspectiveCamera(45,1,.1,200);
+  S.add(new THREE.HemisphereLight(0xffffff,0x1a3b4a,.95));
+  const gunes=new THREE.DirectionalLight(0xffffff,.55);gunes.position.set(4,8,10);S.add(gunes);
+  const etiketler=[];
+  const mat=(c,o=1)=>new THREE.MeshStandardMaterial({color:c,roughness:.55,transparent:o<1,opacity:o,side:THREE.DoubleSide,depthWrite:o===1});
+  function ekle(g,c,x,y,z,p=S,o){const m=new THREE.Mesh(g,mat(c,o));m.position.set(x,y,z);p.add(m);return m}
+  const top=(r,c,x,y,z,p)=>ekle(new THREE.SphereGeometry(r,16,12),c,x,y,z,p);
+  const grup=(s,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);g.userData.s=s;S.add(g);return g};
+  function etiket(t,x,y,z,renk,s){const d=document.createElement('div');d.className='lb';d.textContent=t;d.style.borderColor=renk;$('etiketler').appendChild(d);etiketler.push({d,v:new THREE.Vector3(x,y,z),s})}
+
+  // Sitoplazma ve glikoliz
+  const sito=grup(1,-9,0,0);
+  ekle(new THREE.SphereGeometry(3.3,32,20),0x5fb8b0,0,0,0,sito,.1);
+  const molekul=(n,c)=>{const g=new THREE.Group();for(let i=0;i<n;i++){const a=i/n*6.283;top(.24,c,Math.cos(a)*.42,Math.sin(a)*.42,0,g)}S.add(g);g.userData.s=1;return g};
+  const glikoz=molekul(6,0xf2c14e), pir=[molekul(3,0xff9f68),molekul(3,0xff9f68)];
+  etiket('Sitoplazma: Glikoliz',-9,3.4,0,'#f2c14e',1);etiket('Glikoz (6C)',-10,1.9,0,'#f2c14e',1);etiket('2 pirüvat · net 2 ATP',-8,-2,0,'#ff9f68',1);
+
+  // Kesitli mitokondri (ön yarı açık)
+  const yarim=(c,o,a,b,d)=>ekle(new THREE.SphereGeometry(1,48,32,Math.PI,Math.PI),c,3,0,0,S,o).scale.set(a,b,d);
+  yarim(0xd9735b,.75,7,4,3.6);yarim(0xf0a98a,.6,6.3,3.45,3.1);
+  [[-2,1],[0,1],[2,1],[4,1],[-2,-1],[0,-1]].forEach(([x,y])=>top(1,0xe98d73,3+x,y*2.2,-1.3).scale.set(.22,1.15,1));
+  etiket('Dış zar',-1.5,3.3,0,'#d9735b');etiket('İç zar (krista)',5,3,-.5,'#f0a98a');etiket('Matriks',4,.8,0,'#ffffff');
+
+  // Piruvat oksidasyonu geçidi
+  const gecit=grup(2,-3.7,0,.4);
+  const halka=ekle(new THREE.TorusGeometry(.95,.25,12,32),0xe86fa8,0,0,0,gecit);halka.rotation.y=Math.PI/2;
+  etiket('Piruvat oksidasyonu: CO₂ + NADH',-3.7,1.5,.4,'#e86fa8',2);
+
+  // Krebs halkası
+  const krebs=grup(3,1.6,.4,.6);
+  ekle(new THREE.TorusGeometry(1.45,.11,10,64),0x72d18b,0,0,0,krebs);
+  const dongu=[...Array(8)].map((_,i)=>top(.23,i%2?0x72d18b:0xc7f5a5,0,0,0,krebs));
+  const nabiz=[0,1,2].map(()=>top(.16,0xfff27a,0,0,0,krebs));
+  etiket('Krebs döngüsü',1.6,2.3,.6,'#72d18b',3);
+
+  // ETS kompleksleri, zar, protonlar, ATP sentaz
+  const ets=grup(4,0,-1.7,1);
+  ekle(new THREE.BoxGeometry(4.8,.2,1),0xf0a98a,5.6,0,0,ets);
+  [0x5aa9ff,0x7d8cff,0x9d7bff,0x46c6e8].forEach((c,i)=>ekle(new THREE.CylinderGeometry(.33,.42,i==1?.6:1,8),c,3.6+i*.9,i==1?.2:0,0,ets));
+  const sentaz=grup(4,7.4,-1.7,1), rotor=new THREE.Group();sentaz.add(rotor);
+  ekle(new THREE.CylinderGeometry(.35,.35,.45,12),0xf2c14e,0,0,0,rotor);
+  ekle(new THREE.CylinderGeometry(.11,.11,.9,8),0xf2c14e,0,.6,0,rotor);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;top(.27,i%2?0xff7a7a:0xffc1a1,Math.cos(a)*.33,1.15,Math.sin(a)*.33,rotor)}
+  const protonlar=[...Array(20)].map(()=>top(.09,0xff5d73,0,0,1));
+  const elektron=top(.15,0xffffff,0,0,.5,ets);
+  etiket('ETS kompleksleri (I–IV)',4.8,-.6,1,'#5aa9ff',4);etiket('ATP sentaz',7.4,0,1,'#f2c14e',4);etiket('H⁺ akışı (zarlar arası boşluk)',4.8,-3,1,'#ff5d73',4);
+
+  // Kamera: hedef, uzaklık ve açılar
+  const hedef=new THREE.Vector3(-1,0,0), yeni=hedef.clone();
+  let r=28,yr=28,th=0,ph=1.45;
+  const gorunum=[[-1,0,28],[-9,0,11],[-3.7,0,9],[1.6,.4,9],[5.4,-1.5,10]];
+  odakla=i=>{const g=gorunum[i];yeni.set(g[0],g[1],0);yr=g[2]*Math.max(1,(i?1:1.35)/C.aspect);th=0;ph=1.45};
+  const boyut=()=>{const w=kutu.clientWidth,h=kutu.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix();odakla(asama)};
+  addEventListener('resize',boyut);boyut();r=yr;
+
+  // Sürükleme, yakınlaştırma, tıklama
+  const el=R.domElement, par=new Map(), isin=new THREE.Raycaster();let yol=0,ara=0;
+  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);par.set(e.pointerId,[e.clientX,e.clientY]);yol=par.size>1?99:0;ara=0};
+  el.onpointermove=e=>{const o=par.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];par.set(e.pointerId,[e.clientX,e.clientY]);yol+=Math.abs(dx)+Math.abs(dy);
+    if(par.size==1){th-=dx*.006;ph=Math.min(2.8,Math.max(.35,ph-dy*.006))}
+    else{const[a,b]=[...par.values()],m=Math.hypot(a[0]-b[0],a[1]-b[1]);if(ara&&m)yr=Math.min(70,Math.max(5,yr*ara/m));ara=m}};
+  el.onpointercancel=e=>par.delete(e.pointerId);
+  el.onpointerup=e=>{par.delete(e.pointerId);ara=0;if(yol>6)return;const q=el.getBoundingClientRect();
+    isin.setFromCamera({x:(e.clientX-q.left)/q.width*2-1,y:1-(e.clientY-q.top)/q.height*2},C);
+    for(const h of isin.intersectObjects(S.children,true)){let n=h.object;while(n&&!n.userData.s)n=n.parent;if(n){sec(n.userData.s);bildir(A[n.userData.s-1][0]+' seçildi');return}}};
+  el.addEventListener('wheel',e=>{e.preventDefault();yr=Math.min(70,Math.max(5,yr*(e.deltaY>0?1.1:.9)))},{passive:false});
+  el.addEventListener('webglcontextlost',()=>$('yedek').classList.remove('hidden'));
+
+  let oyun=true,goster=true,t=0,son=0,sayac=-1;
+  $('oynat').onclick=e=>{oyun=!oyun;e.target.textContent=oyun?'Duraklat':'Oynat'};
+  $('etk').onclick=e=>{goster=!goster;e.target.textContent=goster?'Etiketleri gizle':'Etiketleri göster'};
+
+  // Etiketleri ekrana yansıt; üst üste binenleri aşağı kaydır
+  function yerlestir(){
+    const w=el.clientWidth,h=el.clientHeight,dolu=[],v=new THREE.Vector3();
+    etiketler.forEach(e=>{v.copy(e.v).project(C);const gor=goster&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1&&(!asama||e.s===asama);
+      e.d.style.display=gor?'':'none';if(!gor)return;
+      const en=e.d.offsetWidth,x=Math.max(2,Math.min(w-en-2,(v.x+1)*w/2-en/2));let y=(1-v.y)*h/2,k;
+      while(k=dolu.find(d=>x<d.x+d.en&&x+en>d.x&&y<d.y+20&&y+20>d.y))y=k.y+21;
+      dolu.push({x,y,en});e.d.style.transform=`translate(${x}px,${y}px)`});
+  }
+  function dongule(ms){
+    requestAnimationFrame(dongule);
+    const dt=Math.min(.05,(ms-son)/1000||0);son=ms;if(oyun)t+=dt*$('hiz').value;
+    // Glikoliz → piruvat → geçit
+    const p=(t*.16)%1;
+    glikoz.visible=p<.4;glikoz.position.set(-10+p*2.5,1-p*2.5,.3);glikoz.rotation.z=t;
+    pir.forEach((m,i)=>{const k=(p-.4)/.6;m.visible=k>=0;m.position.set(-9+5.3*k,(i?-.8:.8)*(1-k),.4);m.rotation.z=t*2});
+    halka.rotation.x=t;
+    dongu.forEach((m,i)=>{const a=-t+i*.785;m.position.set(Math.cos(a)*1.45,Math.sin(a)*1.45,0)});
+    nabiz.forEach((m,i)=>{const k=(t*.5+i/3)%1,a=i*2.1+.5;m.position.set(Math.cos(a)*(1.45+k),Math.sin(a)*(1.45+k),.2);m.scale.setScalar(1.3-k)});
+    // İlk 14 proton aşağı pompalanır, kalanlar sentazdan matrikse döner
+    protonlar.forEach((m,i)=>{const k=(t*.5+i*.137)%1;if(i<14)m.position.set([3.6,5.4,6.3][i%3],-1.2-k*1.4,1.45);else m.position.set(7.4+Math.sin(i)*.15,-2.8+k*2,1.4)});
+    elektron.position.x=3.6+((t*.35)%1)*2.7;rotor.rotation.y=t*4;
+    // ATP sayacı: glikoliz 2, Krebs sonunda 4, ETS ile 30–32
+    const f=(t*.07)%1, n=f<.2?0:f<.4?2:f<.6?4:Math.min(32,4+Math.floor((f-.6)*100));
+    if(n!==sayac){sayac=n;$('atp').textContent=n>=30?'30–32':n}
+    hedef.lerp(yeni,.08);r+=(yr-r)*.08;
+    C.position.set(hedef.x+r*Math.sin(ph)*Math.sin(th),hedef.y+r*Math.cos(ph),r*Math.sin(ph)*Math.cos(th));C.lookAt(hedef);
+    R.render(S,C);yerlestir();
+  }
+  requestAnimationFrame(dongule);
+}
+try{kur()}catch(e){console.error(e);$('yedek').classList.remove('hidden')}
+sec(0);
+</script>
+</body>
+</html>
