@@ -58,7 +58,49 @@ td,th{border:1px solid #2d5a6c;padding:8px;text-align:left;vertical-align:top}
 <main id="bilgi" class="max-w-5xl mx-auto p-4 py-10">
   <h2 class="text-xl font-bold mb-3">Aşamaların karşılaştırması (1 glikoz için)</h2>
   <div class="overflow-x-auto"><table class="w-full text-sm border-collapse"><thead><tr><th>Aşama</th><th>Konum</th><th>Girdi</th><th>Çıktı</th><th>ATP notu</th></tr></thead><tbody id="tablo"></tbody></table></div>
-  <h3 class="font-bold mt-8 mb-2">Sunum ve karşılaştırma notları</h3>
+  <h3 class="font-bold mt-8 mb-2">Genel denklem</h3>
+  <p class="b">C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + enerji (ATP + ısı)</p>
+  <h3 class="font-bold mt-8 mb-2">ATP hesabı (1 glikoz)</h3>
+  <div class="overflow-x-auto"><table class="w-full text-sm border-collapse">
+    <tr><th>Kaynak</th><th>Hesap</th><th>ATP</th></tr>
+    <tr><td>Substrat düzeyinde (glikoliz + Krebs)</td><td>2 + 2</td><td>4</td></tr>
+    <tr><td>NADH</td><td>10 × yaklaşık 2,5</td><td>25</td></tr>
+    <tr><td>FADH₂</td><td>2 × yaklaşık 1,5</td><td>3</td></tr>
+    <tr><td><b>Toplam</b></td><td>Sitoplazmadaki NADH’nin taşınma yoluna göre</td><td><b>30–32</b></td></tr>
+  </table></div>
+  <p class="text-sm mt-2 opacity-80">Bazı kaynaklar NADH = 3, FADH₂ = 2 ATP kabul ederek 36–38 ATP verir.</p>
+  <h3 class="font-bold mt-8 mb-2">Mitokondrinin yapısı</h3>
+  <div class="grid sm:grid-cols-2 gap-3 text-sm"><div class="b"><b>Dış zar</b><br>Organeli çevreler; küçük moleküllere karşı geçirgendir.</div><div class="b"><b>İç zar ve krista</b><br>Kıvrımlar yüzey alanını artırır; ETS ve ATP sentaz burada bulunur.</div><div class="b"><b>Zarlar arası boşluk</b><br>Pompalanan H⁺ burada birikir.</div><div class="b"><b>Matriks</b><br>Piruvat oksidasyonu ve Krebs döngüsü burada olur; DNA, RNA ve ribozom içerir.</div></div>
+  <h3 class="font-bold mt-8 mb-2">Oksijen yoksa ne olur?</h3>
+  <div class="grid sm:grid-cols-2 gap-3 text-sm"><div class="b"><b>Etil alkol fermantasyonu</b><br>Pirüvat → etil alkol + CO₂. Örnek: maya.</div><div class="b"><b>Laktik asit fermantasyonu</b><br>Pirüvat → laktik asit. Örnek: yoğurt bakterileri, yorulan kas hücreleri.</div></div>
+  <p class="text-sm mt-2">İkisinde de net 2 ATP glikolizden gelir; fermantasyon NAD⁺’yı yenileyerek glikolizin sürmesini sağlar.</p>
+  <h3 class="font-bold mt-8 mb-2">Kavram sözlüğü</h3>
+  <ul class="list-disc pl-5 text-sm space-y-1">
+    <li><b>ATP:</b> hücrenin doğrudan kullandığı enerji molekülü.</li>
+    <li><b>NADH ve FADH₂:</b> yüksek enerjili elektron taşıyıcıları.</li>
+    <li><b>Substrat düzeyinde fosforilasyon:</b> enzimin fosfatı bir substrattan ADP’ye aktarması.</li>
+    <li><b>Oksidatif fosforilasyon:</b> ETS ve kemiozmoz ile ATP üretimi.</li>
+  </ul>
+  <h3 class="font-bold mt-8 mb-2">Krebs döngüsünün ara molekülleri (bir tur)</h3>
+<div class="overflow-x-auto"><table class="w-full text-sm border-collapse"><tr><th>Dönüşüm</th><th>Açığa çıkan</th></tr><tr><td>Okzaloasetat + asetil-CoA → sitrat</td><td>CoA ayrılır</td></tr><tr><td>Sitrat → izositrat</td><td>Yeniden düzenlenme</td></tr><tr><td>İzositrat → α-ketoglutarat</td><td>CO₂ + NADH</td></tr><tr><td>α-ketoglutarat → süksinil-CoA</td><td>CO₂ + NADH</td></tr><tr><td>Süksinil-CoA → süksinat</td><td>ATP (veya GTP)</td></tr><tr><td>Süksinat → fumarat</td><td>FADH₂</td></tr><tr><td>Fumarat → malat</td><td>Su eklenir</td></tr><tr><td>Malat → okzaloasetat</td><td>NADH</td></tr></table></div>
+<h3 class="font-bold mt-8 mb-2">ETS kompleksleri</h3>
+<div class="overflow-x-auto"><table class="w-full text-sm border-collapse"><tr><th>Kompleks</th><th>Görevi</th><th>Pompalanan H⁺ (2 elektron için)</th></tr><tr><td>I</td><td>NADH’den elektron alır</td><td>4</td></tr><tr><td>II</td><td>FADH₂ üzerinden elektron alır</td><td>0</td></tr><tr><td>III</td><td>Elektronları sitokrom c’ye aktarır</td><td>4</td></tr><tr><td>IV</td><td>Elektronları O₂’ye verir, su oluşur</td><td>2</td></tr></table></div>
+<h3 class="font-bold mt-8 mb-2">Zinciri durduran maddeler</h3>
+<div class="overflow-x-auto"><table class="w-full text-sm border-collapse"><tr><th>Madde</th><th>Etkilediği yer</th><th>Sonuç</th></tr><tr><td>Rotenon</td><td>Kompleks I</td><td>NADH’den elektron akışı durur</td></tr><tr><td>Siyanür</td><td>Kompleks IV</td><td>O₂ kullanılamaz, ATP üretimi büyük ölçüde düşer</td></tr><tr><td>Oligomisin</td><td>ATP sentaz</td><td>H⁺ geçemez, ATP üretilemez</td></tr></table></div>
+<h3 class="font-bold mt-8 mb-2">Solunum hızını etkileyen etkenler</h3>
+<ul class="list-disc pl-5 text-sm space-y-1">
+<li><b>Sıcaklık:</b> enzimler etkilenir; çok yüksek sıcaklıkta yapıları bozulur.</li>
+<li><b>Oksijen:</b> azalırsa ETS yavaşlar.</li>
+<li><b>Besin miktarı:</b> azaldığında hız düşer.</li>
+<li><b>Hücrenin enerji ihtiyacı:</b> kas gibi aktif hücrelerde mitokondri sayısı fazladır.</li></ul>
+<h3 class="font-bold mt-8 mb-2">Solunum ve fotosentez</h3>
+<div class="overflow-x-auto"><table class="w-full text-sm border-collapse"><tr><th>Özellik</th><th>Oksijenli solunum</th><th>Fotosentez</th></tr><tr><td>Yer (ökaryot)</td><td>Sitoplazma ve mitokondri</td><td>Kloroplast</td></tr><tr><td>Girdi</td><td>Glikoz, O₂</td><td>CO₂, su, ışık</td></tr><tr><td>Çıktı</td><td>CO₂, su, ATP</td><td>Organik besin, O₂</td></tr><tr><td>Zaman</td><td>Canlı hücrede sürekli</td><td>Işık varlığında</td></tr></table></div>
+<h3 class="font-bold mt-8 mb-2">Kendinizi sınayın</h3>
+<details class="b mb-2"><summary>Glikolizde net kazanç neden 2 ATP’dir?</summary><p class="mt-2">4 ATP üretilir, başlangıçta 2 ATP harcanır.</p></details>
+<details class="b mb-2"><summary>Solunumdaki CO₂ hangi aşamalarda çıkar?</summary><p class="mt-2">Piruvat oksidasyonunda 2, Krebs döngüsünde 4.</p></details>
+<details class="b mb-2"><summary>Oksijen olmazsa Krebs neden durur?</summary><p class="mt-2">ETS durunca NAD⁺ ve FAD yeniden üretilemez.</p></details>
+<details class="b mb-2"><summary>İç zar neden kıvrımlıdır?</summary><p class="mt-2">Yüzey alanını artırıp daha çok ETS ve ATP sentaz taşımak için.</p></details>
+<h3 class="font-bold mt-8 mb-2">Sunum ve karşılaştırma notları</h3>
   <ul class="list-disc pl-5 text-sm space-y-1">
     <li>Sunumda sırayı izleyin: sitoplazma → mitokondri matriksi → iç zar.</li>
     <li>Glikoliz oksijen gerektirmez; ETS'de son elektron alıcısı oksijendir ve su oluşur.</li>
@@ -71,6 +113,15 @@ td,th{border:1px solid #2d5a6c;padding:8px;text-align:left;vertical-align:top}
     <div class="b"><b>Grup düzeni</b><br>4–6 kişi: araştırmacı, model tasarımcısı, yazıcı, sunucu.</div>
     <div class="b"><b>Değerlendirme</b><br>Bütüncül Dereceli Puanlama Anahtarı ile öğretmen değerlendirir; sonunda Öz Değerlendirme Formu doldurulur.</div>
   </div>
+  <!-- Ekip kutuları -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-10 text-sm">
+    <div class="b text-center" style="background:#b23a48;border-color:#b23a48;color:#fff"><b>Rüzgar Çorbacı</b><br>Web developer</div>
+    <div class="b text-center" style="background:#c2621b;border-color:#c2621b;color:#fff"><b>Yağız Metin</b><br>Web developer</div>
+    <div class="b text-center" style="background:#8a6d00;border-color:#8a6d00;color:#fff"><b>Çağan Ülker</b><br>Bilgileri Topladı</div>
+    <div class="b text-center" style="background:#2e7d46;border-color:#2e7d46;color:#fff"><b>Eren Tekin Metin</b><br>Bilgileri Topladı</div>
+    <div class="b text-center" style="background:#1f6fb2;border-color:#1f6fb2;color:#fff"><b>Burak Rüzgar</b><br>Modelleri Yaptı</div>
+    <div class="b text-center" style="background:#6d46a8;border-color:#6d46a8;color:#fff"><b>Mehmet Tosun</b><br>Modelleri Yaptı</div>
+  </div>
 </main>
 <div id="rapor"></div>
 
@@ -82,6 +133,12 @@ const A=[
 ['Piruvat Oksidasyonu','Mitokondri matriksi','2 pirüvat, 2 NAD⁺, 2 CoA','2 asetil-CoA, 2 CO₂, 2 NADH','Doğrudan ATP üretilmez'],
 ['Krebs Döngüsü','Mitokondri matriksi','2 asetil-CoA, 6 NAD⁺, 2 FAD, 2 ADP + Pi','4 CO₂, 6 NADH, 2 FADH₂, 2 ATP','2 ATP (substrat düzeyinde)'],
 ['ETS ve Oksidatif Fosforilasyon','Mitokondri iç zarı (krista)','10 NADH, 2 FADH₂, 6 O₂, ADP + Pi','10 NAD⁺, 2 FAD, H₂O, ATP','Yaklaşık 26–28 ATP; toplam 30–32']];
+// Aşamaların adım adım anlatımı
+const D=[
+['Glikoz 2 ATP harcanarak aktifleşir (fruktoz 1,6-difosfat).','6C’lu molekül iki adet 3C’lu PGAL’ye ayrılır.','PGAL yükseltgenir, NAD⁺ indirgenerek NADH olur.','Substrat düzeyinde 4 ATP üretilir ve 2 pirüvat oluşur.','Oksijen gerektirmez; canlı hücrelerde ortak olarak görülür.'],
+['Pirüvat matrikse taşınır.','Her pirüvattan 1 CO₂ ayrılır.','NAD⁺ indirgenerek NADH olur.','Kalan 2C’lu asetil grubu koenzim A’ya bağlanır (asetil-CoA).'],
+['Asetil-CoA (2C), okzaloasetatla (4C) birleşip sitratı (6C) oluşturur.','İki basamakta 2 CO₂ ayrılır: 6C → 5C → 4C.','Bir turda 3 NADH, 1 FADH₂, 1 ATP oluşur.','Okzaloasetat yeniden oluşur; 1 glikoz için döngü 2 kez döner.'],
+['NADH ve FADH₂ elektronlarını ETS’ye bırakır.','Elektron enerjisiyle H⁺ matriksten zarlar arası boşluğa pompalanır.','Son elektron alıcısı O₂’dir; H⁺ ile birleşip su oluşturur.','H⁺ ATP sentazdan matrikse dönerken ADP + Pi → ATP olur (kemiozmoz).','FADH₂ zincire daha ileriden girdiği için daha az ATP sağlar.']];
 $('tablo').innerHTML=A.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
 
 function bildir(m){const b=$('bildirim');b.textContent=m;b.classList.remove('hidden');clearTimeout(b.z);b.z=setTimeout(()=>b.classList.add('hidden'),2500)}
@@ -90,7 +147,7 @@ function sec(i){
   asama=i;
   [...$('asamalar').children].forEach((b,j)=>b.classList.toggle('on',j===i));
   const a=A[i-1];
-  $('asamaBilgi').innerHTML=a?`<h3 class="font-bold text-yellow-300 mb-2">${a[0]}</h3>`+['Konum','Girdiler','Çıktılar','ATP notu'].map((k,j)=>`<p class="mb-2"><b>${k}:</b> ${a[j+1]}</p>`).join(''):'<p>Glikoz sitoplazmada parçalanır, ürünler mitokondride işlenir. Ayrıntı için bir aşama seçin.</p>';
+  $('asamaBilgi').innerHTML=a?`<h3 class="font-bold text-yellow-300 mb-2">${a[0]}</h3>`+['Konum','Girdiler','Çıktılar','ATP notu'].map((k,j)=>`<p class="mb-2"><b>${k}:</b> ${a[j+1]}</p>`).join('')+'<h4 class="font-bold mt-4 mb-1">Adım adım</h4><ol class="list-decimal pl-5 text-sm space-y-1">'+D[i-1].map(x=>'<li>'+x+'</li>').join('')+'</ol>':'<p>Glikoz sitoplazmada parçalanır, ürünler mitokondride işlenir. Ayrıntı için bir aşama seçin.</p>';
   odakla(i);
 }
 ['Genel','1. Glikoliz','2. Piruvat Oks.','3. Krebs','4. ETS & ATP'].forEach((t,i)=>{const b=document.createElement('button');b.className='b';b.textContent=t;b.onclick=()=>sec(i);$('asamalar').appendChild(b)});
